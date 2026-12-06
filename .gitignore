@@ -10,8 +10,8 @@ dist/
 .env.*
 !.env.example
 
-# Netlify local files
-.netlify/
+# Cloudflare Wrangler local files
+.wrangler/
 
 # Logs
 *.log
