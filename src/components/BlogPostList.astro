@@ -9,110 +9,100 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<section class="post-list" aria-label="Entradas del blog">
-  {posts.length > 0 ? posts.map((post) => (
-      <article class="post-item" data-post data-topics={post.data.topics.join('|').toLowerCase()}>
-        <div class="post-index">{String(posts.indexOf(post) + 1).padStart(2, '0')}</div>
-        <div>
-          <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
-          <p>{post.data.description}</p>
-          <PostMeta date={post.data.pubDate} readingTime={post.data.readingTime} topics={post.data.topics} />
-        </div>
-      </article>
-    )) : (
-      <p class="empty-state">Todavía no hay entradas publicadas.</p>
-    )}
-  <p class="empty-state" data-empty hidden>No hay entradas para este topic todavía.</p>
-</section>
+{
+  posts.length > 0 ? (
+    <ol class="posts" aria-label="Entradas del blog">
+      {posts.map((post) => (
+        <li>
+          <a class="post" href={`/blog/${post.id}/`}>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+            <PostMeta date={post.data.pubDate} readingTime={post.data.readingTime} topics={post.data.topics} />
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <div class="empty card">
+      <span class="empty__dot" aria-hidden="true" />
+      <p>Todavía no hay entradas publicadas.</p>
+    </div>
+  )
+}
 
 <style>
-  .post-list {
-    border-top: 1px solid rgb(221 216 205 / 86%);
-  }
-
-  .post-item {
-    position: relative;
+  .posts {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: var(--space-md);
-    padding: var(--space-lg) 0;
-    border-bottom: 1px solid rgb(221 216 205 / 86%);
-    transition: background var(--transition), transform var(--transition), padding-left var(--transition);
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .post-item::before {
-    position: absolute;
-    top: 25px;
-    left: -14px;
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--color-accent-bright);
-    content: "";
-    opacity: 0;
-    transition: opacity var(--transition), transform var(--transition);
+  .post {
+    display: block;
+    padding: 1.25rem 1.25rem 1.1rem;
+    border: 1px solid var(--bg-3);
+    border-radius: var(--radius-lg);
+    background: rgb(248 249 251 / 0.7);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.15s ease;
   }
-
-  .post-item:hover {
-    background: linear-gradient(90deg, rgb(15 118 110 / 3.5%), transparent 50%);
-    padding-left: var(--space-xs);
-  }
-
-  .post-item:hover::before {
-    opacity: 1;
-    transform: translateX(4px);
-  }
-
-  .post-item[hidden] {
-    display: none;
-  }
-
-  .post-index {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    font-weight: 600;
-    padding-top: var(--space-2xs);
+  .post:hover {
+    border-color: var(--frost-2);
+    background: var(--card);
+    transform: translateY(-1px);
   }
 
   h2 {
     margin: 0;
-    font-size: clamp(var(--text-list-title-min), var(--fluid-list-title), var(--text-list-title-max));
+    color: var(--ink);
+    font-size: 1.2rem;
     font-weight: 600;
-    line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-tight);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
-
-  h2 a {
-    text-decoration: none;
-    transition: color var(--transition);
-  }
-
-  h2 a:hover {
-    color: var(--color-accent);
+  .post:hover h2 {
+    color: var(--frost-deep);
   }
 
   p {
-    max-width: 700px;
-    margin: var(--space-xs) 0 0;
-    color: var(--color-muted);
-    font-size: var(--text-md);
-    line-height: var(--leading-body);
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.55;
   }
 
-  .empty-state {
-    margin-top: var(--space-lg);
-    border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    color: var(--color-muted);
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 1.15rem 1.6rem 1.15rem 1.25rem;
+  }
+  .empty p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .empty__dot {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--frost-3);
+    box-shadow: 0 0 0 5px rgb(136 192 208 / 0.22);
   }
 
-  @media (max-width: 560px) {
-    .post-item {
-      grid-template-columns: 1fr;
-      gap: var(--space-xs);
-      padding-left: 0;
+  @media (min-width: 640px) {
+    .post {
+      padding: 1.5rem 1.6rem 1.35rem;
+    }
+    h2 {
+      font-size: 1.35rem;
     }
   }
 </style>

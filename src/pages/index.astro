@@ -1,8 +1,290 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Hero from '@components/Hero.astro';
+import SocialLinks from '@components/SocialLinks.astro';
+import '@styles/home.css';
+
+// Two geometries of the same pipeline: vertical for phones, horizontal from 640px.
+// Sources (Aurora-coloured data) merge in Argo and leave as Frost-blue data.
+type Lane = { id: string; d: string; delay: number; tone: string; soft?: boolean };
+type Box = { x: number; y: number; w: number; h: number };
+type Layout = {
+  key: string;
+  vb: [number, number, number, number];
+  c: [number, number];
+  lanes: Lane[];
+  sources: (Box & { label: string; tone: string })[];
+  core: Box;
+  sql: Box;
+  snow: Box & { wide?: boolean };
+};
+
+const tones = ['green', 'yellow', 'orange'];
+const names = ['AWS S3', 'Go', 'Python'];
+
+const layouts: Layout[] = [
+  {
+    key: 'v',
+    vb: [-6, -6, 372, 500],
+    c: [180, 186],
+    lanes: [
+      { id: 'v1', d: 'M52 44 C 52 92, 158 82, 158 130', delay: 0, tone: 'green' },
+      { id: 'v2', d: 'M180 44 C 180 70, 180 104, 180 130', delay: 0.7, tone: 'yellow' },
+      { id: 'v3', d: 'M308 44 C 308 92, 202 82, 202 130', delay: 1.4, tone: 'orange' },
+      { id: 'v4', d: 'M180 242 C 180 260, 180 272, 180 290', delay: 0.3, tone: 'frost' },
+      { id: 'v5', d: 'M180 338 C 180 356, 180 366, 180 384', delay: 0.9, tone: 'frost' },
+      { id: 'v6', d: 'M124 204 C 50 230, 26 380, 60 420', delay: 1.8, tone: 'soft', soft: true },
+      { id: 'v7', d: 'M236 204 C 310 230, 334 380, 300 420', delay: 2.4, tone: 'soft', soft: true },
+    ],
+    sources: [0, 1, 2].map((i) => ({ x: i * 128, y: 0, w: 104, h: 44, label: names[i], tone: tones[i] })),
+    core: { x: 124, y: 130, w: 112, h: 112 },
+    sql: { x: 132, y: 290, w: 96, h: 48 },
+    snow: { x: 60, y: 384, w: 240, h: 100, wide: true },
+  },
+  {
+    key: 'h',
+    vb: [-8, 0, 576, 360],
+    c: [238, 180],
+    lanes: [
+      { id: 'h1', d: 'M124 60 C 156 60, 144 162, 176 162', delay: 0, tone: 'green' },
+      { id: 'h2', d: 'M124 180 C 144 180, 156 180, 176 180', delay: 0.7, tone: 'yellow' },
+      { id: 'h3', d: 'M124 300 C 156 300, 144 198, 176 198', delay: 1.4, tone: 'orange' },
+      { id: 'h4', d: 'M300 180 C 318 180, 326 180, 344 180', delay: 0.3, tone: 'frost' },
+      { id: 'h5', d: 'M424 180 C 440 180, 448 180, 464 180', delay: 0.9, tone: 'frost' },
+      { id: 'h6', d: 'M262 118 C 290 50, 420 46, 468 104', delay: 1.8, tone: 'soft', soft: true },
+      { id: 'h7', d: 'M262 242 C 290 310, 420 314, 468 256', delay: 2.4, tone: 'soft', soft: true },
+    ],
+    sources: [0, 1, 2].map((i) => ({ x: 0, y: 36 + i * 120, w: 124, h: 48, label: names[i], tone: tones[i] })),
+    core: { x: 176, y: 118, w: 124, h: 124 },
+    sql: { x: 344, y: 154, w: 80, h: 52 },
+    snow: { x: 464, y: 84, w: 96, h: 192 },
+  },
+];
+
+const rows = [0.92, 0.64, 0.8, 0.5, 0.72];
 ---
 
-<BaseLayout mainClass="is-home">
-  <Hero />
+<BaseLayout screen mainClass="pl-hero">
+  <div class="pl-copy">
+    <div class="pl-name">
+      <h1 class="pl-title">Michael Lan</h1>
+      <p class="pl-role">Data engineer &amp; software developer.</p>
+    </div>
+    <SocialLinks class="pl-actions" />
+  </div>
+
+      <div class="pl-visual" aria-hidden="true">
+        {
+          layouts.map((L) => {
+            const [vx, vy, vw, vh] = L.vb;
+            const [cx, cy] = L.c;
+            const k = L.key;
+            const S = L.snow;
+            const rowW = S.wide ? S.w - 28 : S.w - 28;
+            const shownRows = S.wide ? rows.slice(0, 3) : rows;
+            return (
+              <svg
+                class={`pl-svg pl-svg--${k}`}
+                viewBox={L.vb.join(' ')}
+                preserveAspectRatio="xMidYMid meet"
+                focusable="false"
+              >
+                <defs>
+                  <pattern id={`pl-dots-${k}`} width="18" height="18" patternUnits="userSpaceOnUse">
+                    <circle cx="9" cy="9" r="1" class="pl-dot" />
+                  </pattern>
+                  <radialGradient id={`pl-fade-${k}`} cx="50%" cy="45%" r="55%">
+                    <stop offset="0" stop-color="#fff" stop-opacity="1" />
+                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                  </radialGradient>
+                  <mask id={`pl-mask-${k}`}>
+                    <rect x={vx} y={vy} width={vw} height={vh} fill={`url(#pl-fade-${k})`} />
+                  </mask>
+                  <radialGradient id={`pl-glow-${k}`} cx="50%" cy="50%" r="50%">
+                    <stop offset="0" class="pl-glow-a" />
+                    <stop offset="1" class="pl-glow-b" />
+                  </radialGradient>
+                  <linearGradient id={`pl-core-${k}`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" class="pl-core-a" />
+                    <stop offset="1" class="pl-core-b" />
+                  </linearGradient>
+                  <filter id={`pl-sh-${k}`} x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#2e3440" flood-opacity="0.08" />
+                    <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#2e3440" flood-opacity="0.07" />
+                  </filter>
+                  <filter id={`pl-shs-${k}`} x="-40%" y="-40%" width="180%" height="190%">
+                    <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#4c6e99" flood-opacity="0.3" />
+                    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2e3440" flood-opacity="0.12" />
+                  </filter>
+                </defs>
+
+                <rect x={vx} y={vy} width={vw} height={vh} fill={`url(#pl-dots-${k})`} mask={`url(#pl-mask-${k})`} />
+                <circle cx={cx} cy={cy} r="170" fill={`url(#pl-glow-${k})`} />
+
+                <g>
+                  {L.lanes.map((l) => (
+                    <path d={l.d} class:list={['pl-rail', { 'pl-rail--soft': l.soft }]} />
+                  ))}
+                </g>
+
+                <g style={`--cx:${cx}px;--cy:${cy}px`}>
+                  <circle cx={cx} cy={cy} r="86" class="pl-orbit__ring" />
+                  <circle cx={cx} cy={cy} r="108" class="pl-orbit__ring pl-orbit__ring--outer" />
+                  <g class="pl-orbit__spin">
+                    <circle cx={cx} cy={cy - 86} r="3.5" class="pl-orbit__sat" />
+                  </g>
+                  <g class="pl-orbit__spin pl-orbit__spin--rev">
+                    <circle cx={cx} cy={cy + 108} r="2.5" class="pl-orbit__sat pl-orbit__sat--b" />
+                  </g>
+                </g>
+
+                {L.sources.map((s, i) => (
+                  <g transform={`translate(${s.x} ${s.y})`} filter={`url(#pl-sh-${k})`}>
+                    <rect width={s.w} height={s.h} rx="12" class="pl-card" />
+                    <circle cx="20" cy={s.h / 2} r="8.5" class={`pl-src pl-src--${s.tone}`} />
+                    <circle
+                      cx="20"
+                      cy={s.h / 2}
+                      r="4"
+                      class={`pl-src__core pl-src--${s.tone}`}
+                      style={`animation-delay:${i * 0.6}s`}
+                    />
+                    <text x="36" y={s.h / 2 + 6} class="pl-label">
+                      {s.label}
+                    </text>
+                  </g>
+                ))}
+
+                <g transform={`translate(${L.core.x} ${L.core.y})`} filter={`url(#pl-shs-${k})`}>
+                  <g transform={`scale(${L.core.w / 124})`}>
+                    <rect width="124" height="124" rx="22" fill={`url(#pl-core-${k})`} />
+                    <rect x="0.75" y="0.75" width="122.5" height="122.5" rx="21.25" class="pl-core-edge" />
+                    <path
+                      d="M24 50 L50 36 M24 50 L50 64 M50 36 L76 50 M50 64 L76 50 M76 50 L100 50"
+                      class="pl-dag__e"
+                    />
+                    <circle cx="24" cy="50" r="6" class="pl-dag__n" style="animation-delay:0s" />
+                    <circle cx="50" cy="36" r="6" class="pl-dag__n" style="animation-delay:.45s" />
+                    <circle cx="50" cy="64" r="6" class="pl-dag__n" style="animation-delay:.45s" />
+                    <circle cx="76" cy="50" r="6" class="pl-dag__n" style="animation-delay:.9s" />
+                    <circle cx="100" cy="50" r="6" class="pl-dag__n" style="animation-delay:1.35s" />
+                    <text x="18" y="104" class="pl-label pl-label--inv">
+                      Argo
+                    </text>
+                  </g>
+                </g>
+
+                <g transform={`translate(${L.sql.x} ${L.sql.y})`} filter={`url(#pl-sh-${k})`}>
+                  <rect width={L.sql.w} height={L.sql.h} rx="14" class="pl-card" />
+                  <text x={L.sql.w / 2 - 5} y={L.sql.h / 2 + 6} class="pl-label pl-label--mono pl-label--center">
+                    SQL
+                  </text>
+                  <rect x={L.sql.w / 2 + 14} y={L.sql.h / 2 - 8} width="2" height="16" rx="1" class="pl-sql-cursor" />
+                </g>
+
+                <g transform={`translate(${S.x} ${S.y})`} filter={`url(#pl-sh-${k})`}>
+                  <rect width={S.w} height={S.h} rx="16" class="pl-card" />
+                  {S.wide ? (
+                    <>
+                      <g class="pl-flake" transform="translate(28 30)">
+                        <path d="M0 -9 V9 M-7.8 -4.5 L7.8 4.5 M-7.8 4.5 L7.8 -4.5" />
+                      </g>
+                      <text x="46" y="36" class="pl-label">
+                        Snowflake
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      <g class="pl-flake" transform={`translate(${S.w / 2} 34)`}>
+                        <path d="M0 -11 V11 M-9.5 -5.5 L9.5 5.5 M-9.5 5.5 L9.5 -5.5" />
+                      </g>
+                      <text x={S.w / 2} y="74" class="pl-label pl-label--center" style="font-size:15px">
+                        Snowflake
+                      </text>
+                    </>
+                  )}
+                  {shownRows.map((w, i) => (
+                    <g transform={`translate(14 ${(S.wide ? 56 : 96) + i * 16})`}>
+                      <rect width={rowW} height="7" rx="3.5" class="pl-row__bg" />
+                      <rect
+                        width={rowW * w}
+                        height="7"
+                        rx="3.5"
+                        class:list={['pl-row__fill', { 'pl-row__fill--hot': i === 0 }]}
+                        style={`animation-delay:${i * 0.35}s`}
+                      />
+                    </g>
+                  ))}
+                </g>
+
+                <g>
+                  {L.lanes.map((l) => (
+                    <g class={`pl-lane pl-lane--${l.tone}`} data-lane style={`--delay:${l.delay}s`}>
+                      <path d={l.d} class="pl-flowline" id={`pl-${l.id}`} />
+                      {!l.soft && (
+                        <>
+                          <path d={l.d} class="pl-pkt pl-pkt--glow" />
+                          <path d={l.d} class="pl-pkt" />
+                          <path d={l.d} class="pl-pkt pl-pkt--glow pl-pkt--b" />
+                          <path d={l.d} class="pl-pkt pl-pkt--b" />
+                        </>
+                      )}
+                    </g>
+                  ))}
+                </g>
+              </svg>
+            );
+          })
+        }
+      </div>
 </BaseLayout>
+
+<script>
+  const root = document.documentElement;
+  const lanes = document.querySelectorAll<SVGGElement>('[data-lane]');
+  const SPEED = 110; // viewBox units per second
+
+  lanes.forEach((lane) => {
+    const first = lane.querySelector<SVGPathElement>('path');
+    if (!first) return;
+    const len = first.getTotalLength();
+    lane.style.setProperty('--len', len.toFixed(1));
+    lane.style.setProperty('--dur', `${Math.max(len / SPEED, 0.9).toFixed(2)}s`);
+  });
+  root.classList.add('pl-ready');
+
+  // Small data dots riding each lane (SMIL); skipped when motion is reduced.
+  const svgs = document.querySelectorAll<SVGSVGElement>('.pl-svg');
+  const NS = 'http://www.w3.org/2000/svg';
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    lanes.forEach((lane, li) => {
+      const path = lane.querySelector<SVGPathElement>('.pl-flowline');
+      if (!path) return;
+      const soft = lane.classList.contains('pl-lane--soft');
+      const len = path.getTotalLength();
+      const dur = Math.max(len / (soft ? 65 : 90), 1.2);
+      const count = soft ? 3 : 2;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('r', '2');
+        dot.setAttribute('class', 'pl-bit');
+        const motion = document.createElementNS(NS, 'animateMotion');
+        motion.setAttribute('dur', `${dur.toFixed(2)}s`);
+        motion.setAttribute('begin', `${(-(dur / count) * i - li * 0.37).toFixed(2)}s`);
+        motion.setAttribute('repeatCount', 'indefinite');
+        const mpath = document.createElementNS(NS, 'mpath');
+        mpath.setAttribute('href', `#${path.id}`);
+        motion.appendChild(mpath);
+        dot.appendChild(motion);
+        lane.appendChild(dot);
+      }
+    });
+  }
+
+  const sync = () => {
+    root.classList.toggle('pl-paused', document.hidden);
+    svgs.forEach((svg) => (document.hidden ? svg.pauseAnimations() : svg.unpauseAnimations()));
+  };
+  document.addEventListener('visibilitychange', sync);
+  sync();
+</script>
