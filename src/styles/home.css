@@ -39,8 +39,29 @@
 
 .pl-actions {
   display: flex;
-  gap: 0.6rem;
-  margin-top: clamp(1.25rem, 3.5dvh, 2rem);
+  gap: 0.35rem;
+  margin-top: clamp(1rem, 3dvh, 1.75rem);
+  margin-left: -0.6rem; /* optically align the glyphs, not the hit areas, with the name */
+}
+
+/* quiet, blended social icons: glyph only, a soft glass tile appears on hover/focus */
+.pl-actions .icon-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: rgb(76 86 106 / 0.7);
+}
+.pl-actions .icon-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.pl-actions .icon-btn:hover,
+.pl-actions .icon-btn:focus-visible {
+  background: rgb(255 255 255 / 0.55);
+  border-color: rgb(216 222 233 / 0.8);
+  color: var(--frost-deep);
 }
 
 /* ---------- visual ---------- */
@@ -389,7 +410,7 @@
     font-size: clamp(1.25rem, 1.65vw, 1.6rem);
   }
   .pl-actions {
-    margin-top: 2.25rem;
+    margin-top: 1.75rem;
   }
   .pl-visual {
     padding: 0 0 0 4%;
