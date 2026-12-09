@@ -106,10 +106,16 @@ svg {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--pad) env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) var(--pad) env(safe-area-inset-bottom);
 }
 
-/* one screen, no scroll (home) */
+/* one screen, no scroll (home): lock the document so iOS toolbars can't shift the page and hide the nav */
+html:has(.shell--screen),
+html:has(.shell--screen) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .shell--screen {
   height: 100dvh;
   min-height: 0;
