@@ -40,7 +40,7 @@
 .pl-actions {
   display: flex;
   gap: 0.35rem;
-  margin-top: clamp(1rem, 3dvh, 1.75rem);
+  margin-top: 0.4rem; /* the 2.75rem hit area already adds ~0.8rem of air above the glyph */
   margin-left: -0.6rem; /* optically align the glyphs, not the hit areas, with the name */
 }
 
@@ -410,7 +410,7 @@
     font-size: clamp(1.25rem, 1.65vw, 1.6rem);
   }
   .pl-actions {
-    margin-top: 1.75rem;
+    margin-top: 0.75rem;
   }
   .pl-visual {
     padding: 0 0 0 4%;
